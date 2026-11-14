@@ -4,11 +4,17 @@ include 'db.php';
 
 $data = json_decode(file_get_contents("php://input"), true);
 
-$order_id = $data['order_id'];
-$user_id = $_SESSION['user_id'];
+if(!isset($_SESSION['user_id'])){
+    http_response_code(403);
+    echo json_encode(['success'=>false]);
+    exit;
+}
+
+$order_id = intval($data['order_id'] ?? 0);
+$user_id = intval($_SESSION['user_id']);
 
 // جلب بيانات الاوردر القديم
-$order = $conn->query("SELECT * FROM orders WHERE order_id=$order_id")->fetch_assoc();
+$order = $conn->query("SELECT * FROM orders WHERE order_id=$order_id AND user_id=$user_id")->fetch_assoc();
 
 $new_order_number = "ORD" . time();
 $total = $order['total_amount'];

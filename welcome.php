@@ -5,6 +5,7 @@ session_start();
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Welcome | SpotIn</title>
 
     <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700&display=swap" rel="stylesheet">
@@ -20,6 +21,7 @@ session_start();
 
     body{
         overflow:hidden;
+        -webkit-text-size-adjust:100%;
     }
 
     /* ===== BACKGROUND SAME AS SITE ===== */
@@ -28,7 +30,9 @@ session_start();
         inset: 0;
         display: flex;
         justify-content: center;
-        align-items: center;
+        align-items: flex-start;
+        overflow-y: auto;
+        padding: 16px;
 
         background:
             linear-gradient(rgba(0,0,0,.65), rgba(0,0,0,.65)),
@@ -45,8 +49,9 @@ session_start();
 
     /* ===== BOX ===== */
     .lang-box{
-        width: 430px;
-        padding: 40px;
+        width: min(430px, 100%);
+        margin: auto;
+        padding: clamp(22px, 6vw, 40px);
         border-radius: 25px;
         text-align: center;
 
@@ -149,6 +154,18 @@ session_start();
     .lang-btn:hover::before{
         left:100%;
     }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width:480px){
+        .logo{ font-size:1.15rem; }
+        h2{ font-size:1.4rem; }
+        p{ font-size:.82rem; margin-bottom:18px; }
+        .lang-btn{ padding:14px; }
+    }
+    @media (min-width:1920px){ .lang-box{ zoom:1.4; } }
+    @media (min-width:2560px){ .lang-box{ zoom:1.9; } }
+    @media (min-width:3400px){ .lang-box{ zoom:2.6; } }
+    @media (prefers-reduced-motion:reduce){ .lang-box{ animation:none; } }
 
     </style>
 </head>

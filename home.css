@@ -4,10 +4,14 @@
     box-sizing: border-box;
 }
 
+html{ -webkit-text-size-adjust:100%; overflow-x:clip; }
+
 body{
-height:100vh;
+min-height:100vh;
+min-height:100dvh;
 color:white;
-overflow:hidden;
+overflow-x:clip;
+overflow-y:auto;
 background-image:linear-gradient(rgba(0,0,0,.65),rgba(0,0,0,.65)),
                 radial-gradient(circle at 20% 30%, #ff3cac44 , transparent 50%),
                 radial-gradient(circle at 80% 70%, #00e5ff44 , transparent 50%),
@@ -24,12 +28,10 @@ header{
     /* The Name */
 .title {
     font-family: 'Tilt Warp', cursive;
-    font-size: 6rem;
+    font-size: clamp(2.6rem, 7vw, 6rem);
     color: #fff;
     text-align: center;
-    position: absolute;
-    left: 15%;
-    margin-top: 120px;
+    margin: 0;
     text-shadow: 
         0 0 5px #ff3cac,
         0 0 10px #ff3cac,
@@ -65,29 +67,25 @@ p {
     color: #fff;
     text-shadow: 0 0 5px #00e5ff, 0 0 10px #ff3cac;
     line-height: 1.6;
-    position: absolute;
-    bottom: 35%;    
-    margin-left: 50px;
+    margin: 0;
     text-align: center;
-    width: 700px;
+    width: min(700px, 100%);
 }
 
 /* right side images */
 .right{
-    width:65%;
     display:flex;
     justify-content:center;
     align-items:center;
     position:relative;
-    left: 45%;
-    top: 180px;
+    min-width:0;
 }
 
 /* FRAME */
 .neon-frame{
     position:relative;
-    width:600px;
-    height:450px;
+    width:clamp(240px, 38vw, 600px);
+    aspect-ratio: 4 / 3;
 }
 
 /* shape neon */
@@ -133,8 +131,8 @@ p {
     height: 100%;
     object-fit: contain;
     opacity: 0;
-    top: 20px;
-    left: -150px;
+    top: 4%;
+    left: -25%;
     transition:
             opacity 1.3s ease,
             transform 1.3s ease;
@@ -240,16 +238,15 @@ animation:spark 5s linear infinite;
 /* button (Order now) */
 
 .under{
-    position: absolute;
-    top: 63%;
-    left: 19%;
+    display:flex;
+    justify-content:center;
 }
 
 .neon{
     position: relative;
     display: inline-block;
     padding: 25px 30px;
-    margin: 40px 0 ;
+    margin: 20px 0 40px;
     color: #03e9f4;
     font-size: 24px;
     text-decoration: none;
@@ -343,4 +340,100 @@ animation:spark 5s linear infinite;
 }
 .neon:nth-child(1){
     filter: hue-rotate(110deg);
+}
+
+
+/* ============================================================
+   RESPONSIVE LAYOUT  (mobile -> tablet -> laptop -> desktop -> 4K)
+   ============================================================ */
+
+/* main layout: two columns on wide screens, stacked on small ones */
+.all{
+    min-height:100vh;
+    min-height:100dvh;
+    display:grid;
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+    align-items:center;
+    gap:clamp(1rem, 3vw, 4rem);
+    padding:clamp(1rem, 4vw, 5rem);
+    max-width:2200px;
+    margin:0 auto;
+}
+.left{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:clamp(.8rem, 2vw, 1.8rem);
+    min-width:0;
+}
+.title{ overflow-wrap:anywhere; }
+
+/* Laptop & small desktop */
+@media (max-width:1200px){
+    .neon-frame{ width:clamp(240px, 40vw, 520px); }
+}
+
+/* Tablet (portrait & landscape): stack content */
+@media (max-width:900px){
+    .all{
+        grid-template-columns:1fr;
+        gap:2rem;
+        padding:2rem 1.25rem 3rem;
+        align-content:center;
+        text-align:center;
+    }
+    .right{ order:2; margin-top:1rem; }
+    .left{ order:1; }
+    .neon-frame{ width:min(70vw, 460px); }
+    .neon{ font-size:20px; letter-spacing:3px; }
+}
+
+/* Phones */
+@media (max-width:576px){
+    .all{ padding:1.5rem 1rem 3rem; gap:1.5rem; }
+    .desc{ font-size:15px; }
+    .neon{
+        font-size:16px;
+        letter-spacing:2px;
+        padding:16px 22px;
+        margin:10px 0 30px;
+    }
+    .neon-frame{ width:min(78vw, 340px); }
+    .neon-frame::before{ border-width:3px; }
+    .neon-frame::after{ inset:12px; border-width:2px; }
+    /* lighter glow = smoother on phones */
+    .title{
+        text-shadow:0 0 5px #ff3cac, 0 0 12px #ff3cac, 0 0 30px #ff3cac;
+    }
+}
+
+/* Short landscape phones */
+@media (max-height:480px) and (orientation:landscape){
+    .all{
+        grid-template-columns:1fr 1fr;
+        padding:1rem 1.5rem;
+        text-align:center;
+    }
+    .title{ font-size:2.2rem; }
+    .neon-frame{ width:min(38vw, 300px); }
+    .desc{ font-size:13px; }
+}
+
+/* Large desktop / TV */
+@media (min-width:1600px){
+    .desc{ font-size:22px; }
+    .neon{ font-size:28px; }
+    .neon-frame{ width:clamp(520px, 36vw, 760px); }
+}
+@media (min-width:2200px){
+    .title{ font-size:8rem; }
+    .desc{ font-size:28px; width:min(900px,100%); }
+    .neon{ font-size:34px; padding:32px 40px; }
+    .neon-frame{ width:clamp(700px, 34vw, 1000px); }
+}
+
+/* respect users who prefer less motion */
+@media (prefers-reduced-motion:reduce){
+    *{ animation-duration:.01ms !important; animation-iteration-count:1 !important; }
 }

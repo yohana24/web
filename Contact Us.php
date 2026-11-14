@@ -24,8 +24,8 @@ include 'lang.php';
 }
 
 html, body {
-    height: 100%;
-    overflow: hidden;
+    min-height: 100%;
+    overflow-x: hidden;
     background: #111;
     color: #fff;
 }
@@ -34,7 +34,9 @@ html, body {
     display: flex;
     justify-content: center;
     align-items: center;
-    height: 100%;
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding: 20px 12px;
 }
 
 form {
@@ -42,7 +44,7 @@ form {
     backdrop-filter: blur(10px);
     padding: 40px;
     border-radius: 15px;
-    width: 600px;
+    width: min(600px, 100%);
     display: flex;
     flex-direction: column;
     gap: 20px;
@@ -152,6 +154,26 @@ textarea {
         flex-direction: column;
     }
 }
+
+
+/* ============================================================
+   RESPONSIVE LAYOUT
+   ============================================================ */
+html{ -webkit-text-size-adjust:100%; }
+form h1{ font-size: clamp(2rem, 8vw, 3em); }
+input[type="text"], input[type="email"], textarea{ min-width:0; width:100%; }
+.name-group > input{ flex:1 1 0; }
+
+@media (max-width: 650px){
+    .container{ align-items:flex-start; }
+    form{ width:100%; padding:24px 18px; margin:auto 0; gap:16px; }
+    .name-group{ flex-direction:column; gap:16px; }
+    .btn{ width:100%; }
+}
+@media (min-width:1920px){ form{ zoom:1.3; } }
+@media (min-width:2560px){ form{ zoom:1.7; } }
+@media (min-width:3400px){ form{ zoom:2.3; } }
+@media (prefers-reduced-motion:reduce){ form{ animation:none; } }
 </style>
 </head>
 <body>

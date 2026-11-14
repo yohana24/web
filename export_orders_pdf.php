@@ -1,11 +1,13 @@
 <?php
 require 'vendor/autoload.php';
 include 'db.php';
+include 'guard.php';
+require_role(['admin']);
 
 use Dompdf\Dompdf;
 
-$from = $_GET['from'] ?? null;
-$to = $_GET['to'] ?? null;
+$from = safe_date($_GET['from'] ?? null);
+$to = safe_date($_GET['to'] ?? null);
 
 $where = "1=1";
 

@@ -1,6 +1,8 @@
 <?php
 include '../db.php';
 include '../auth_check.php';
+include '../guard.php';
+require_role(['admin']);
 
 $result = $conn->query("
     SELECT 

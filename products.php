@@ -14,7 +14,7 @@
 ?>
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang="<?php echo $lang; ?>">
 
 <head>
 
@@ -54,7 +54,7 @@
 						<?php echo t('Everything Under Control'); ?>
 					</div>
 
-					<ul class="nav-links">
+					<ul class="nav-links" id="navLinks">
 						<li><a href="home.php"><?php echo t('home'); ?></a></li>
 						<li><a href="products.php"><?php echo t('menu'); ?></a></li>
 						<li><a href="about.php"><?php echo t('about'); ?></a></li>
@@ -88,6 +88,11 @@
 						<i class="ri-shopping-basket-2-line"></i>
 
 					</div>
+
+					<!-- ===== زرار القائمة (موبايل / تابلت) ===== -->
+					<button type="button" class="nav-toggle" id="navToggle" aria-label="Menu" aria-expanded="false" aria-controls="navLinks">
+						<i class="ri-menu-line"></i>
+					</button>
 					
 				</nav>
 
@@ -191,7 +196,7 @@
 
 			while ($row = $result->fetch_assoc()) {
 
-				$product_id = $row['product_id'];
+				$product_id = intval($row['product_id']);
 	?>
 
 		<!-- ===== Product Card ===== -->
@@ -236,7 +241,6 @@
 
 					<!-- سعر المنتج -->
 					<h6>
-						السعر:
 						<?php echo t('price'); ?>: <span><?php echo $row['price']; ?></span> EGP
 						
 					</h6>
@@ -351,6 +355,32 @@ document.querySelectorAll('.lang-btn').forEach(btn => {
 window.onload = () => {
     document.body.classList.add('fade-in');
 };
+</script>
+
+<script>
+// ===== Responsive navbar toggle =====
+(function(){
+    const toggle = document.getElementById('navToggle');
+    const links  = document.getElementById('navLinks');
+    if(!toggle || !links) return;
+
+    const setOpen = (open) => {
+        links.classList.toggle('open', open);
+        toggle.setAttribute('aria-expanded', open);
+        toggle.firstElementChild.className = open ? 'ri-close-line' : 'ri-menu-line';
+    };
+
+    toggle.addEventListener('click', (e) => {
+        e.stopPropagation();
+        setOpen(!links.classList.contains('open'));
+    });
+    document.addEventListener('click', (e) => {
+        if(!links.contains(e.target)) setOpen(false);
+    });
+    window.addEventListener('resize', () => {
+        if(window.innerWidth > 1100) setOpen(false);
+    });
+})();
 </script>
 
 	<script defer src="products.js"></script>

@@ -136,7 +136,30 @@ $translations = [
 'yearly_backup' => 'Yearly Backup',
 
 
-    ],
+    
+// staff page
+'staff_title' => 'Staff Orders Dashboard',
+'staff_order_no' => 'Order #',
+'staff_table_no' => 'Table #',
+'staff_takeaway' => 'Takeaway',
+'staff_created_by' => 'placed this order',
+'staff_total' => 'Total',
+'staff_confirm_btn' => '✔ Confirm + WhatsApp',
+'staff_done' => '✔ Completed',
+'staff_no_orders' => 'No orders yet.',
+'staff_load_error' => 'Error loading orders',
+'staff_update_error' => 'Error updating the order',
+'staff_no_details' => 'No details',
+'staff_wa_hello' => 'Hello',
+'staff_wa_order' => 'Order number',
+'staff_wa_details' => 'Order details',
+'staff_wa_ready' => 'Your order is ready for pickup',
+'staff_wa_thanks' => 'Thank you for your order',
+'st_pending' => 'Pending',
+'st_preparing' => 'Preparing',
+'st_ready' => 'Ready',
+'st_completed' => 'Completed',
+],
 
     'ar' => [
         'title' => 'علي بابا',
@@ -235,7 +258,7 @@ $translations = [
 'stock_quantity' => 'كمية المخزون',
 'category_id' => 'رقم القسم',
 'image' => 'الصورة',
-'save' => 'حفظ', 'تعديل مستخدم',
+'save' => 'حفظ',
 'table_number' => 'رقم الطاولة',
 'status' => 'الحالة',
 'flavor_name' => 'اسم النكهة',
@@ -264,6 +287,29 @@ $translations = [
 'daily_backup' => 'نسخة يومية',
 'monthly_backup' => 'نسخة شهرية',
 'yearly_backup' => 'نسخة سنوية',
+
+// staff page
+'staff_title' => 'لوحة الطلبات الخاصة بالموظفين',
+'staff_order_no' => 'طلب رقم #',
+'staff_table_no' => 'طاولة رقم',
+'staff_takeaway' => 'سفري',
+'staff_created_by' => 'قام بإنشاء هذا الطلب',
+'staff_total' => 'الإجمالي',
+'staff_confirm_btn' => '✔ تأكيد + واتس',
+'staff_done' => '✔ مكتمل',
+'staff_no_orders' => 'لا توجد طلبات بعد.',
+'staff_load_error' => 'خطأ في تحميل الطلبات',
+'staff_update_error' => 'خطأ في تحديث الطلب',
+'staff_no_details' => 'لا توجد تفاصيل',
+'staff_wa_hello' => 'أهلاً',
+'staff_wa_order' => 'رقم الطلب',
+'staff_wa_details' => 'تفاصيل الطلب',
+'staff_wa_ready' => 'الطلب جاهز للاستلام',
+'staff_wa_thanks' => 'شكراً لطلبك',
+'st_pending' => 'قيد الانتظار',
+'st_preparing' => 'قيد التحضير',
+'st_ready' => 'جاهز',
+'st_completed' => 'مكتمل',
     ]
 
 ];

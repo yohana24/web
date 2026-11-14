@@ -1,3 +1,14 @@
+// translate the status coming from the database
+function statusLabel(status){
+    const map = {
+        pending: STAFF_T.st_pending,
+        preparing: STAFF_T.st_preparing,
+        ready: STAFF_T.st_ready,
+        completed: STAFF_T.st_completed
+    };
+    return map[(status || "").toLowerCase()] || status;
+}
+
 
 let isLoadingOrders = false;
 
@@ -16,7 +27,7 @@ function loadOrders(){
         const container = document.getElementById("ordersContainer");
 
         if(!data || data.length === 0){
-            container.innerHTML = "<p class='text-center text-muted'>لا توجد طلبات بعد.</p>";
+            container.innerHTML = `<p class='text-center text-muted'>${STAFF_T.staff_no_orders}</p>`;
             return;
         }
 
@@ -62,11 +73,11 @@ function loadOrders(){
                 ${JSON.stringify(order.customer_name || "")},
                 ${JSON.stringify(order.items || [])}
             )'>
-            ✔ تأكيد + واتس
+            ${STAFF_T.staff_confirm_btn}
         </button>
     `;
 } else {
-                actionButton = `<span class="order-status status-completed">✔ مكتمل</span>`;
+                actionButton = `<span class="order-status status-completed">${STAFF_T.staff_done}</span>`;
             }
 
             return `
@@ -75,16 +86,16 @@ function loadOrders(){
                     <div class="order-header">
 
                         <div>
-                            <span class="order-number">طلب رقم #${order.order_number}</span>
+                            <span class="order-number">${STAFF_T.staff_order_no}${order.order_number}</span>
 
                             <div class="customer-name">
-                                ${order.table_number ? "طاولة رقم " + order.table_number : "سفري"}
-                                - ${order.customer_name} قام بإنشاء هذا الطلب
+                                ${order.table_number ? STAFF_T.staff_table_no + " " + order.table_number : STAFF_T.staff_takeaway}
+                                - ${order.customer_name} ${STAFF_T.staff_created_by}
                             </div>
                         </div>
 
                         <span class="order-status ${statusClass}">
-                            ${order.status}
+                            ${statusLabel(order.status)}
                         </span>
 
                     </div>
@@ -94,7 +105,7 @@ function loadOrders(){
                     </div>
 
                     <div class="total">
-                        الإجمالي: ${parseFloat(order.total_amount || 0).toFixed(2)} EGP
+                        ${STAFF_T.staff_total}: ${parseFloat(order.total_amount || 0).toFixed(2)} EGP
                     </div>
 
                     ${actionButton}
@@ -104,7 +115,7 @@ function loadOrders(){
         }).join("");
 
     })
-    .catch(err => console.error("خطأ في تحميل الطلبات:", err))
+    .catch(err => console.error(STAFF_T.staff_load_error + ":", err))
 
     .finally(() => {
         isLoadingOrders = false;
@@ -141,20 +152,20 @@ function completeAndNotify(orderId, phone, orderNumber, customerName, items){
                     .map(item => `- ${item.product_name} x ${item.quantity}`)
                     .join("\n");
             } else {
-                orderItemsText = "لا توجد تفاصيل";
+                orderItemsText = STAFF_T.staff_no_details;
             }
 
             // ===== الرسالة النهائية =====
-            let msg = `أهلاً ${customerName}
+            let msg = `${STAFF_T.staff_wa_hello} ${customerName}
 
-رقم الطلب: ${orderNumber}
+${STAFF_T.staff_wa_order}: ${orderNumber}
 
-تفاصيل الطلب:
+${STAFF_T.staff_wa_details}:
 ${orderItemsText}
 
-الطلب جاهز للاستلام
+${STAFF_T.staff_wa_ready}
 
-شكراً لطلبك`;
+${STAFF_T.staff_wa_thanks}`;
 
             let url = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(msg)}`;
 
@@ -163,7 +174,7 @@ ${orderItemsText}
             loadOrders();
 
         } else {
-            alert("خطأ في تحديث الطلب");
+            alert(STAFF_T.staff_update_error);
         }
     });
 }

@@ -41,7 +41,7 @@ $isLoggedIn = isset($_SESSION['user_id']);
 
         <!-- ===== زرار order ===== -->
         <div class="under">
-            <a href="index.php" onclick="checkLogin('menu')" class="neon">
+            <a href="index.php" class="neon">
 
                 <span></span>
                 <span></span>

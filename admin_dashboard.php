@@ -46,7 +46,7 @@ unset($_SESSION['table_id']);
 
         <div class="topbar">
             <span><?= t('admin') ?>: <?= htmlspecialchars($_SESSION['user_name']) ?></span>
-            <a href="welcome.php" class="logout-btn"><?= t('logout') ?></a>
+            <a href="logout.php" class="logout-btn"><?= t('logout') ?></a>
         </div>
 
         <div class="main-content">

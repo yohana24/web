@@ -1,5 +1,7 @@
 <?php
 include 'db.php';
+include 'guard.php';
+require_role(['admin']);
 
 $type = $_GET['type'] ?? 'daily';
 
@@ -35,9 +37,9 @@ while($row = $result->fetch_assoc()){
 
     echo "INSERT INTO orders (order_number, total_amount, status, created_at) VALUES (";
 
-    echo "'".$row['order_number']."',";
-    echo "'".$row['total_amount']."',";
-    echo "'".$row['status']."',";
-    echo "'".$row['created_at']."');\n";
+    echo "'".$conn->real_escape_string($row['order_number'])."',";
+    echo "'".$conn->real_escape_string($row['total_amount'])."',";
+    echo "'".$conn->real_escape_string($row['status'])."',";
+    echo "'".$conn->real_escape_string($row['created_at'])."');\n";
 }
 ?>

@@ -48,6 +48,9 @@ if($result->num_rows == 1){
             $role = 'user';
         }
 
+        // حماية من session fixation
+        session_regenerate_id(true);
+
         // حفظ السيشن
         $_SESSION['user_id'] = $user['user_id'];
         $_SESSION['user_name'] = $user['name'];

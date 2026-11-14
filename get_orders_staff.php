@@ -1,6 +1,8 @@
 <?php
 session_start();
 include 'db.php';
+include 'guard.php';
+require_role(['staff','admin']);
 header('Content-Type: application/json');
 
 // ===== جلب كل الطلبات =====
