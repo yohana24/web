@@ -3,6 +3,7 @@ include '../db.php';
 include '../auth_check.php';
 include '../guard.php';
 require_role(['admin']);
+header('Content-Type: application/json');
 
 $result = $conn->query("
     SELECT 
@@ -20,15 +21,18 @@ $result = $conn->query("
 ");
 
 $orders = [];
+$itemsStmt = $conn->prepare("
+    SELECT p.name AS product_name, oi.quantity
+    FROM order_items oi
+    JOIN products p ON oi.product_id = p.product_id
+    WHERE oi.order_id = ?
+");
 
 while($row = $result->fetch_assoc()){
 
-    $items_result = $conn->query("
-        SELECT p.name AS product_name, oi.quantity
-        FROM order_items oi
-        JOIN products p ON oi.product_id = p.product_id
-        WHERE oi.order_id = ".$row['order_id']."
-    ");
+    $itemsStmt->bind_param("i", $row['order_id']);
+    $itemsStmt->execute();
+    $items_result = $itemsStmt->get_result();
 
     $items = [];
 

@@ -42,10 +42,10 @@ $html = "
 while($row = $result->fetch_assoc()){
     $html .= "
     <tr>
-        <td>{$row['order_number']}</td>
-        <td>{$row['total_amount']}</td>
-        <td>{$row['status']}</td>
-        <td>{$row['created_at']}</td>
+        <td>".htmlspecialchars((string)$row['order_number'], ENT_QUOTES, 'UTF-8')."</td>
+        <td>".htmlspecialchars((string)$row['total_amount'], ENT_QUOTES, 'UTF-8')."</td>
+        <td>".htmlspecialchars((string)$row['status'], ENT_QUOTES, 'UTF-8')."</td>
+        <td>".htmlspecialchars((string)$row['created_at'], ENT_QUOTES, 'UTF-8')."</td>
     </tr>";
 }
 

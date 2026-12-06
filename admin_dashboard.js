@@ -5,21 +5,17 @@ const trans = {
         edit_user: "Edit User",
         delete: "Delete",
         edit: "Edit",
-        name: "Name",
-        email: "Email",
         role: "Role",
         action: "Action",
         price: "Price",
         description: "Description",
         table_number: "Table Number",
         status: "Status",
-        id: "ID",
         order_number: "Order #",
         user: "User",
         table: "Table",
         total: "Total",
         
-        date: "Date",
         items: "Items",
 id: "#",
         name: "Name",
@@ -39,7 +35,10 @@ pending: "Pending",
         edit_product: "Edit Product",
 
         no_messages: "No messages yet...",
-        flavor: "Flavors"
+        flavor: "Flavors",
+        image: "Image",
+        stock_quantity: "Stock",
+        category_id: "Category ID"
     },
 
     ar: {
@@ -48,21 +47,17 @@ pending: "Pending",
         edit_user: "تعديل مستخدم",
         delete: "حذف",
         edit: "تعديل",
-        name: "الاسم",
-        email: "الإيميل",
         role: "الدور",
         action: "الإجراء",
         price: "السعر",
         description: "الوصف",
         table_number: "رقم الطاولة",
         status: "الحالة",
-id: "ID",
         order_number: "رقم الطلب",
         user: "المستخدم",
         table: "الطاولة",
         total: "الإجمالي",
         
-        date: "التاريخ",
         items: "العناصر",
         confirm_delete_user: "هل أنت متأكد من حذف المستخدم؟",
         confirm_delete_table: "هل أنت متأكد من حذف الطاولة؟",
@@ -81,13 +76,15 @@ id: "#",
         message: "الرسالة",
         date: "التاريخ",
         no_messages: "لا توجد رسائل حتى الآن...",
-        flavor: "النكهات"
+        flavor: "النكهات",
+        image: "الصورة",
+        stock_quantity: "المخزون",
+        category_id: "رقم القسم"
     }
 };
 // ===== أول ما الصفحة تفتح =====
-// بنشغل تحميل الأوردرات مباشرة
-
-
+// بنشغل تحميل التحليلات مباشرة لانها التاب الافتراضي
+// analytics iframe موجود في HTML فـ مفيش حاجة نتحملها
 
 // ===== نظام التابات (Sidebar Navigation) =====
 // الهدف: تغيير المحتوى حسب التاب اللي المستخدم يضغط عليه
@@ -151,15 +148,15 @@ function loadOrders(){
         data.forEach(o => {
             html += `
             <tr>
-                <td>${o.order_id}</td>
-                <td>${o.order_number}</td>
-                <td>${o.user_name}</td>
-                <td>${o.table_number ?? '-'}</td>
-                <td>${o.total_amount}</td>
-                <td>${o.status}</td>
-                <td>${o.created_at}</td>
+                <td>${esc(o.order_id)}</td>
+                <td>${esc(o.order_number)}</td>
+                <td>${esc(o.user_name)}</td>
+                <td>${esc(o.table_number ?? '-')}</td>
+                <td>${esc(o.total_amount)}</td>
+                <td>${esc(o.status)}</td>
+                <td>${esc(o.created_at)}</td>
                 <td>
-                    ${o.items.map(i => `${i.product_name} (${i.quantity})`).join(", ")}
+                    ${(o.items || []).map(i => `${esc(i.product_name)} (${esc(i.quantity)})`).join(", ")}
                 </td>
             </tr>
             `;
@@ -197,13 +194,13 @@ function loadUsers(){
         data.forEach(u => {
             html += `<tr>
                 <td>${u.id}</td>
-                <td>${u.name}</td>
-                <td>${u.email}</td>
-                <td>${u.role}</td>
+                <td>${esc(u.name)}</td>
+                <td>${esc(u.email)}</td>
+                <td>${esc(u.role)}</td>
 
                 <td>
                     <button class="btn btn-primary"
-                        onclick="openUserModal(${u.id}, '${encodeURIComponent(u.name)}', '${encodeURIComponent(u.email)}', '${u.role}', '********')">
+                        onclick="openUserModal(${u.id}, '${jsAttr(u.name)}', '${jsAttr(u.email)}', '${jsAttr(u.role)}', '')">
                         ${t('edit')}
                     </button>
 
@@ -224,8 +221,8 @@ function loadUsers(){
 // =========================
 function openUserModal(id='', name='', email='', role='customer', password=''){
     document.getElementById('user_id').value = id;
-    document.getElementById('user_name').value = decodeURIComponent(name);
-    document.getElementById('user_email').value = decodeURIComponent(email);
+    document.getElementById('user_name').value = name;
+    document.getElementById('user_email').value = email;
     document.getElementById('user_password').value = password;
     document.getElementById('user_role').value = role;
 
@@ -401,6 +398,7 @@ function loadProducts(){
         <table>
             <tr>
                 <th>#</th>
+                <th>${t('image')}</th>
                 <th>${t('name')}</th>
                 <th>${t('price')}</th>
                 <th>${t('description')}</th>
@@ -408,15 +406,17 @@ function loadProducts(){
             </tr>`;
 
         data.forEach(p => {
+            const img = imageSrc(p.image);
             html += `<tr>
                 <td>${p.id}</td>
-                <td>${p.name}</td>
-                <td>${p.price}</td>
-                <td>${p.description}</td>
+                <td><img class="thumb" src="${esc(img)}" alt="${esc(p.name)}" loading="lazy"></td>
+                <td>${esc(p.name)}</td>
+                <td>${esc(p.price)}</td>
+                <td>${esc(p.description)}</td>
 
                 <td>
                     <button class="btn btn-primary"
-                        onclick="openProductModal(${p.id},'${p.name}',${p.price},'${p.description}',${p.stock_quantity},${p.category_id})">
+                        onclick="openProductModal(${p.id},'${jsAttr(p.name)}',${Number(p.price)||0},'${jsAttr(p.description)}',${Number(p.stock_quantity)||0},${Number(p.category_id)||0})">
                         ${t('edit')}
                     </button>
 
@@ -424,7 +424,7 @@ function loadProducts(){
                         ${t('delete')}
                     </button>
 
-                    <button class="btn btn-primary" onclick="openFlavors(${p.id})">
+                    <button class="btn btn-secondary" onclick="openFlavors(${p.id})">
                         ${t('flavor')}
                     </button>
                 </td>
@@ -454,6 +454,9 @@ function openProductModal(id='', name='', price='', description='', stock='', ca
     const cat = document.getElementById('product_category');
     if(cat) cat.value = category || '';
 
+    const img = document.getElementById('product_image');
+    if(img) img.value = '';
+
     document.getElementById('productModalTitle').innerText =
         id ? t('edit_product') : t('add_product');
 
@@ -472,21 +475,33 @@ document.getElementById('productForm').onsubmit = function(e){
     e.preventDefault();
 
     let formData = new FormData(this);
+    const submitBtn = this.querySelector('button[type="submit"]');
+    if (submitBtn) submitBtn.disabled = true;
 
     fetch('products/save_product.php',{method:'POST', body:formData})
     .then(async res => {
-    const text = await res.text();
-    console.log(text); // 👈 ده هيكشف المشكلة الحقيقية
-    return JSON.parse(text);
-})
+        const text = await res.text();
+        try { return JSON.parse(text); }
+        catch (err) {
+            console.error('Product save response:', text);
+            return { success: false, message: 'Unexpected server response' };
+        }
+    })
     .then(data => {
         if(data.success){
             alert(data.message || "تم حفظ المنتج بنجاح");
             closeProductModal();
             loadProducts();
         } else {
-            alert(data.message);
+            alert(data.message || 'Could not save the product');
         }
+    })
+    .catch(err => {
+        console.error('Product save error:', err);
+        alert('Could not save the product');
+    })
+    .finally(() => {
+        if (submitBtn) submitBtn.disabled = false;
     });
 }
 
@@ -536,11 +551,11 @@ function loadReports(){
 
         data.forEach(r => {
             html += `<tr>
-<td>${r.id}</td>
-<td>${r.name ?? (r.first_name + " " + r.last_name)}</td>
-<td>${r.email}</td>
-<td>${r.message}</td>
-<td>${r.created_at}</td>
+<td>${esc(r.id)}</td>
+<td>${esc(r.name ?? ((r.first_name || '') + " " + (r.last_name || '')))}</td>
+<td>${esc(r.email)}</td>
+<td>${esc(r.message)}</td>
+<td>${esc(r.created_at)}</td>
 </tr>`;
         });
 
@@ -614,16 +629,16 @@ function loadFlavors(product_id){
     html += `
     <tr>
         <td>${f.flavor_id}</td>
-        <td>${f.flavor_name}</td>
-        <td>${f.price}</td>
-        <td>${f.stock_quantity}</td>
+        <td>${esc(f.flavor_name)}</td>
+        <td>${esc(f.price)}</td>
+        <td>${esc(f.stock_quantity)}</td>
         <td>
             <button 
                 onclick="openFlavorModal(
                     ${f.flavor_id},
-                    '${f.flavor_name.replace(/'/g, "\\'")}',
-                    ${f.price},
-                    ${f.stock_quantity}
+                    '${jsAttr(f.flavor_name)}',
+                    ${Number(f.price)||0},
+                    ${Number(f.stock_quantity)||0}
                 )">
                 Edit
             </button>
@@ -750,8 +765,34 @@ function closeModal(modalId){
         modal.style.display = 'none';
     }, 300);
 }
-function t(key){
+function t(key, _unusedNamespace){
     return trans[LANG]?.[key] ?? key;
+}
+
+// تأمين النصوص اللي بتتحط جوّه innerHTML
+function esc(value){
+    return String(value ?? '').replace(/[&<>"']/g, c => ({
+        '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
+    }[c]));
+}
+
+// تأمين القيم اللي بتتحط جوّه onclick="..." عشان ما يكسروش الـ string أو يعملوا XSS
+function jsAttr(value){
+    return String(value ?? '')
+        .replace(/\\/g, '\\\\')
+        .replace(/'/g, "\\'")
+        .replace(/"/g, '&quot;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/\r?\n/g, ' ');
+}
+
+// نفس منطق product_image_src في helpers.php
+function imageSrc(image){
+    const value = String(image ?? '').trim();
+    if (value === '') return 'images/default.png';
+    if (value.includes('/')) return value;
+    return 'images/' + encodeURIComponent(value);
 }
 function exportExcel(){
     let from = document.getElementById("from_date").value;

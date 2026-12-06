@@ -1,90 +1,182 @@
-// ===== التحكم في حركة الـ Slide بين Sign in و Sign up =====
-let signinBtn = document.querySelector('.signinBtn');  // زرار تسجيل الدخول
-let signupBtn = document.querySelector('.signupBtn');  // زرار تسجيل حساب جديد
-let body = document.querySelector('body');            // العنصر الرئيسي body
+// Auth page interactions: sign in / sign up / guest + tab-session binding.
+const signinBtns = Array.from(document.querySelectorAll('.signinBtn'));
+const signupBtns = Array.from(document.querySelectorAll('.signupBtn'));
+const guestBtns  = Array.from(document.querySelectorAll('.guestBtn'));
+const tabBtns    = Array.from(document.querySelectorAll('.auth-tab'));
+const body = document.body;
 
-// لما ادوس على signupBtn اعمل Slide
-signupBtn.onclick = () => body.classList.add('slide');
-
-// لما ادوس على signinBtn رجع Slide تاني
-signinBtn.onclick = () => body.classList.remove('slide');
-
-
-
-// =====   عمل حساب جديد   =====
-const signupForm = document.querySelector('#signupForm');                       // فورم التسجيل
-signupForm.onsubmit = function(e){
-    e.preventDefault();                                                         // امنع اعادة تحميل الصفحة
-    let formData = new FormData(signupForm);                                    // باخد البيانات من الفورم
-
-    fetch('register.php', { method:'POST', body:formData })                     // ابعت البيانات للسيرفر
-    .then(res => res.json())                                                    // استقبل الرد كـ JSON ده الحمام الزاجل بتاعى بين السيرفر و ال js
-    .then(data => {
-        if(data.success){                                                       // لو التسجيل نجح
-            if(data.role === 'staff'){                                          // لو الموظف
-                window.location.href = 'staff_orders.php';                      // روح لصفحة الطلبات
-            } else { // لو زبون
-                window.location.href = 'home.php';                              // روح للصفحة الرئيسية
-            }
-        } else { // لو في مشكلة
-            document.querySelector('#signupError').textContent = data.message;  // اعرض رسالة الخطأ
-        }
-    })
-    .catch(err => console.error(err));                                          // لو فيه مشكلة في الاتصال
+function getTabInstance() {
+    let v = sessionStorage.getItem('cafe_session_instance');
+    if (!v) {
+        v = (window.crypto && crypto.randomUUID)
+            ? crypto.randomUUID()
+            : String(Date.now()) + Math.random().toString(16).slice(2);
+        sessionStorage.setItem('cafe_session_instance', v);
+    }
+    return v;
 }
 
-
-
-// ===== تسجيل الدخول   =====
-const loginForm = document.querySelector('#loginForm');    // فورم تسجيل الدخول
-loginForm.onsubmit = function(e){
-   e.preventDefault();                                   
-    let formData = new FormData(loginForm);                
-
-    fetch('login.php', { method:'POST', body:formData })   
-    .then(res => res.json())                               
-    .then(data => {
-        if(data.success){                                  
-            // ===== عرض الترابيزة قبل التحويل (اختياري) =====
-            let tableId = sessionStorage.getItem('table_id');
-            if(tableId){
-                alert("You are at Table #" + tableId);
-            }
-
-            // ===== التحويل حسب الدور =====
-            if(data.role === 'admin'){                     
-                window.location.href = 'admin_dashboard.php'; // Admin Dashboard
-            } else if(data.role === 'staff'){               
-                window.location.href = 'staff_orders.php';   // Staff
-            } else {                                       
-                window.location.href = 'products.php';          // Customer
-            }
-        } else {                                           
-            alert(data.message);                       
-        }
-    })
-    .catch(err => console.error(err));                     
+function freshTabSid() {
+    const sid = (window.crypto && crypto.randomUUID)
+        ? crypto.randomUUID().replace(/-/g, '').slice(0, 32)
+        : ('tab' + Date.now().toString(16) + Math.random().toString(16).slice(2)).slice(0, 32);
+    sessionStorage.setItem('cafe_tab_sid', sid);
+    window.CAFE_SID = sid;
+    return sid;
 }
-let institute = document.getElementById("institute");
-let dept = document.getElementById("department");
 
-// عند تغيير المعهد
-institute.addEventListener("change", function(){
+function setActiveTab(tabName) {
+    tabBtns.forEach(btn => {
+        const active = btn.dataset.tab === tabName;
+        btn.classList.toggle('active', active);
+        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
+}
 
-    if(this.value === "engineering"){
-        dept.style.display = "block";
-    }else{
-        dept.style.display = "none";
-        dept.value = "";
+function showSignin() {
+    body.classList.remove('slide');
+    body.classList.remove('slide-guest');
+    setActiveTab('signin');
+}
+function showSignup() {
+    body.classList.add('slide');
+    body.classList.remove('slide-guest');
+    setActiveTab('signup');
+}
+function showGuest() {
+    body.classList.add('slide-guest');
+    body.classList.remove('slide');
+    setActiveTab('guest');
+}
+
+signinBtns.forEach(btn => btn.addEventListener('click', showSignin));
+signupBtns.forEach(btn => btn.addEventListener('click', showSignup));
+guestBtns.forEach(btn => btn.addEventListener('click', showGuest));
+
+// ===== Sign up =====
+const signupForm = document.querySelector('#signupForm');
+if (signupForm) {
+    signupForm.onsubmit = function (e) {
+        e.preventDefault();
+        const formData = new FormData(signupForm);
+        formData.append('session_instance', getTabInstance());
+        const newSid = freshTabSid();
+        formData.append('new_sid', newSid);
+        formData.append('sid', newSid);
+
+        fetch('register.php?sid=' + encodeURIComponent(newSid), { method: 'POST', body: formData })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    if (data.role === 'staff') {
+                        window.location.href = 'staff_orders.php?sid=' + encodeURIComponent(newSid);
+                    } else {
+                        window.location.href = 'home.php?sid=' + encodeURIComponent(newSid);
+                    }
+                } else {
+                    const el = document.querySelector('#signupError');
+                    if (el) el.textContent = data.message || 'Sign up failed';
+                }
+            })
+            .catch(err => {
+                console.error(err);
+                const el = document.querySelector('#signupError');
+                if (el) el.textContent = 'Network error. Please try again.';
+            });
+    };
+}
+
+// ===== Sign in =====
+const loginForm = document.querySelector('#loginForm');
+if (loginForm) {
+    loginForm.onsubmit = function (e) {
+        e.preventDefault();
+        const formData = new FormData(loginForm);
+        formData.append('session_instance', getTabInstance());
+        const newSid = freshTabSid();
+        formData.append('new_sid', newSid);
+        formData.append('sid', newSid);
+
+        fetch('login.php?sid=' + encodeURIComponent(newSid), { method: 'POST', body: formData })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    const tableId = sessionStorage.getItem('table_id');
+                    if (tableId) {
+                        // optional: keep silent or show a small notice
+                        // alert("You are at Table #" + tableId);
+                    }
+
+                    if (data.role === 'admin') {
+                        window.location.href = 'admin_dashboard.php?sid=' + encodeURIComponent(newSid);
+                    } else if (data.role === 'staff') {
+                        window.location.href = 'staff_orders.php?sid=' + encodeURIComponent(newSid);
+                    } else {
+                        window.location.href = 'home.php?sid=' + encodeURIComponent(newSid);
+                    }
+                } else {
+                    const el = document.querySelector('#loginError');
+                    if (el) el.textContent = data.message || 'Login failed';
+                    else alert(data.message || 'Login failed');
+                }
+            })
+            .catch(err => {
+                console.error(err);
+                const el = document.querySelector('#loginError');
+                if (el) el.textContent = 'Network error. Please try again.';
+            });
+    };
+}
+
+// ===== Guest login =====
+const guestForm = document.querySelector('#guestForm');
+if (guestForm) {
+    guestForm.onsubmit = function (e) {
+        e.preventDefault();
+        const formData = new FormData(guestForm);
+        formData.append('session_instance', getTabInstance());
+        const newSid = freshTabSid();
+        formData.append('new_sid', newSid);
+        formData.append('sid', newSid);
+
+        fetch('login.php?sid=' + encodeURIComponent(newSid), { method: 'POST', body: formData })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    window.location.href = 'home.php?sid=' + encodeURIComponent(newSid);
+                } else {
+                    const el = document.querySelector('#guestError');
+                    if (el) el.textContent = data.message || 'Guest login failed';
+                }
+            })
+            .catch(err => {
+                console.error(err);
+                const el = document.querySelector('#guestError');
+                if (el) el.textContent = 'Network error. Please try again.';
+            });
+    };
+}
+
+// ===== Institute / department toggle (signup) =====
+const institute = document.getElementById('institute');
+const dept = document.getElementById('department');
+const deptGroup = document.getElementById('departmentGroup');
+
+function syncDepartmentVisibility() {
+    if (!institute || !dept || !deptGroup) return;
+    if (institute.value === 'engineering') {
+        deptGroup.style.display = 'block';
+        dept.style.display = 'block';
+    } else {
+        deptGroup.style.display = 'none';
+        dept.style.display = 'none';
+        dept.value = '';
     }
+}
 
-});
-
-// عند تحميل الصفحة
-window.onload = function(){
-
-    if(institute.value !== "engineering"){
-        dept.style.display = "none";
-    }
-
+if (institute && dept && deptGroup) {
+    institute.addEventListener('change', syncDepartmentVisibility);
+    window.addEventListener('load', syncDepartmentVisibility);
+    // run once now as well
+    syncDepartmentVisibility();
 }

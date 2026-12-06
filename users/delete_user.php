@@ -1,47 +1,57 @@
 <?php
-session_start(); 
-// تشغيل السيشن عشان نعرف المستخدم الحالي وصلاحياته
-
-include '../db.php'; 
-// الاتصال بقاعدة البيانات
+require_once dirname(__DIR__) . '/tab_bootstrap.php';
+include '../db.php';
+header('Content-Type: application/json');
 
 // ===== التأكد إن المستخدم Admin فقط =====
 if(!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'admin'){
-    echo json_encode([
-        'success'=>false,
-        'message'=>'Access denied'
-    ]);
-    // منع أي حد غير admin من حذف المستخدمين
+    http_response_code(403);
+    echo json_encode(['success'=>false, 'message'=>'Access denied']);
     exit;
 }
 
-// ===== جلب id المستخدم المراد حذفه =====
-$id = $_POST['user_id'] ?? '';
+$id = (int)($_POST['user_id'] ?? 0);
 
-// ===== التأكد إن الـ ID موجود =====
-if($id){
+if($id <= 0){
+    echo json_encode(['success'=>false, 'message'=>'Invalid ID']);
+    exit;
+}
 
-    // ===== حذف المستخدم من قاعدة البيانات =====
-    $stmt = $conn->prepare("DELETE FROM users WHERE user_id=?");
+// منع الأدمن من حذف نفسه
+if($id === (int)$_SESSION['user_id']){
+    echo json_encode(['success'=>false, 'message'=>'You cannot delete your own account']);
+    exit;
+}
 
-    // ربط الـ ID بالاستعلام
-    $stmt->bind_param("i", $id);
+// منع حذف آخر Admin
+$row = $conn->prepare("SELECT role FROM users WHERE user_id=?");
+$row->bind_param("i", $id);
+$row->execute();
+$target = $row->get_result()->fetch_assoc();
 
-    // تنفيذ الحذف
-    $stmt->execute();
+if(!$target){
+    echo json_encode(['success'=>false, 'message'=>'User not found']);
+    exit;
+}
 
-    // رد نجاح العملية
-    echo json_encode([
-        'success'=>true,
-        'message'=>'User deleted'
-    ]);
+if($target['role'] === 'admin'){
+    $admins = $conn->query("SELECT COUNT(*) AS c FROM users WHERE role='admin'")->fetch_assoc();
+    if((int)$admins['c'] <= 1){
+        echo json_encode(['success'=>false, 'message'=>'You cannot delete the last admin']);
+        exit;
+    }
+}
 
-} else {
+$stmt = $conn->prepare("DELETE FROM users WHERE user_id=?");
+$stmt->bind_param("i", $id);
 
-    // لو مفيش ID جاي
+if(!$stmt->execute()){
+    // لو المستخدم عنده أوردرات، الـ foreign key هيمنع الحذف
     echo json_encode([
         'success'=>false,
-        'message'=>'Invalid ID'
+        'message'=>'This user has orders and cannot be deleted'
     ]);
+    exit;
 }
-?>
+
+echo json_encode(['success'=>true, 'message'=>'User deleted']);

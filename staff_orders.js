@@ -1,3 +1,17 @@
+// تأمين النصوص والقيم اللي بتترسم داخل innerHTML / onclick
+function esc(value){
+    return String(value ?? '').replace(/[&<>"']/g, c => ({
+        '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
+    }[c]));
+}
+
+function jsonAttr(value){
+    return JSON.stringify(value ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/'/g, '&#39;')
+        .replace(/</g, '&lt;');
+}
+
 // translate the status coming from the database
 function statusLabel(status){
     const map = {
@@ -27,7 +41,7 @@ function loadOrders(){
         const container = document.getElementById("ordersContainer");
 
         if(!data || data.length === 0){
-            container.innerHTML = `<p class='text-center text-muted'>${STAFF_T.staff_no_orders}</p>`;
+            container.innerHTML = `<p class="empty-state">${esc(STAFF_T.staff_no_orders)}</p>`;
             return;
         }
 
@@ -46,10 +60,10 @@ function loadOrders(){
 
                     itemsHTML += `
                         <li>
-                            ${item.product_name} x ${item.quantity}
+                            ${esc(item.product_name)} x ${esc(item.quantity)}
                             - ${subtotal.toFixed(2)} EGP
 
-                            ${item.note ? `<div class="item-note">${item.note}</div>` : ""}
+                            ${item.note ? `<div class="item-note">${esc(item.note)}</div>` : ""}
                         </li>
                     `;
                 });
@@ -68,10 +82,10 @@ function loadOrders(){
         <button class="action-btn"
             onclick='completeAndNotify(
                 ${order.order_id},
-                ${JSON.stringify(order.phone || "")},
-                ${JSON.stringify(order.order_number)},
-                ${JSON.stringify(order.customer_name || "")},
-                ${JSON.stringify(order.items || [])}
+                ${jsonAttr(order.phone || "")},
+                ${jsonAttr(order.order_number)},
+                ${jsonAttr(order.customer_name || "")},
+                ${jsonAttr(order.items || [])}
             )'>
             ${STAFF_T.staff_confirm_btn}
         </button>
@@ -86,11 +100,11 @@ function loadOrders(){
                     <div class="order-header">
 
                         <div>
-                            <span class="order-number">${STAFF_T.staff_order_no}${order.order_number}</span>
+                            <span class="order-number">${STAFF_T.staff_order_no}${esc(order.order_number)}</span>
 
                             <div class="customer-name">
-                                ${order.table_number ? STAFF_T.staff_table_no + " " + order.table_number : STAFF_T.staff_takeaway}
-                                - ${order.customer_name} ${STAFF_T.staff_created_by}
+                                ${order.table_number ? esc(STAFF_T.staff_table_no) + " " + esc(order.table_number) : esc(STAFF_T.staff_takeaway)}
+                                - ${esc(order.customer_name)} ${esc(STAFF_T.staff_created_by)}
                             </div>
                         </div>
 
@@ -115,7 +129,13 @@ function loadOrders(){
         }).join("");
 
     })
-    .catch(err => console.error(STAFF_T.staff_load_error + ":", err))
+    .catch(err => {
+        console.error(STAFF_T.staff_load_error + ":", err);
+        const container = document.getElementById("ordersContainer");
+        if(container && !container.dataset.loaded){
+            container.innerHTML = `<p class="empty-state">${esc(STAFF_T.staff_load_error)}</p>`;
+        }
+    })
 
     .finally(() => {
         isLoadingOrders = false;
@@ -169,13 +189,23 @@ ${STAFF_T.staff_wa_thanks}`;
 
             let url = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(msg)}`;
 
-            window.open(url, "_blank");
+            if(cleanPhone){
+                window.open(url, "_blank");
+            } else {
+                alert(STAFF_LANG === 'ar'
+                    ? 'لا يوجد رقم هاتف لهذا العميل'
+                    : 'No phone number for this customer');
+            }
 
             loadOrders();
 
         } else {
             alert(STAFF_T.staff_update_error);
         }
+    })
+    .catch(err => {
+        console.error('Update order error:', err);
+        alert(STAFF_T.staff_update_error);
     });
 }
 
@@ -185,3 +215,30 @@ ${STAFF_T.staff_wa_thanks}`;
 loadOrders();
 
 setInterval(loadOrders, 8000);
+
+// ======================
+// Nav toggle
+// ======================
+(function(){
+    const toggle = document.getElementById('navToggle');
+    const links  = document.getElementById('navLinks');
+    if (!toggle || !links) return;
+
+    const setOpen = (open) => {
+        links.classList.toggle('open', open);
+        toggle.setAttribute('aria-expanded', open);
+        const icon = toggle.firstElementChild;
+        if (icon) icon.className = open ? 'ri-close-line' : 'ri-menu-line';
+    };
+
+    toggle.addEventListener('click', (e) => {
+        e.stopPropagation();
+        setOpen(!links.classList.contains('open'));
+    });
+    document.addEventListener('click', (e) => {
+        if (!links.contains(e.target)) setOpen(false);
+    });
+    window.addEventListener('resize', () => {
+        if (window.innerWidth > 900) setOpen(false);
+    });
+})();

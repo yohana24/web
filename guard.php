@@ -1,7 +1,7 @@
 <?php
 // Shared access guard.  Usage:  require_role(['admin']);  or  require_role(['staff','admin']);
 if (session_status() === PHP_SESSION_NONE) {
-    session_start();
+    require_once __DIR__ . '/tab_bootstrap.php';
 }
 
 function require_role(array $roles) {

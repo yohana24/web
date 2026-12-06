@@ -2,10 +2,16 @@
 
 // تأكد إن الجلسة شغالة
 if (session_status() === PHP_SESSION_NONE) {
-    session_start();
+    require_once __DIR__ . '/tab_bootstrap.php';
 }
 
+// مسموح بـ en و ar بس عشان ما يتحقنش أي قيمة في الـ HTML/JS
+// لازم نقرأ القيمة مرة واحدة ونخزنها؛ لو استخدمنا $_SESSION['lang'] جوه الـ ternary
+// من غير ما نخزنها الأول، هيطلع warning لما المفتاح مش موجود.
 $lang = $_SESSION['lang'] ?? 'en';
+if (!in_array($lang, ['en','ar'], true)) {
+    $lang = 'en';
+}
 
 $translations = [
 
@@ -18,6 +24,11 @@ $translations = [
 
         // login page
         'login_title' => 'Login / Register',
+
+        // language
+        'language' => 'Language',
+        'english' => 'English',
+        'arabic' => 'العربية',
         'signin_text' => 'Already Have an Account?',
         'signup_text' => "Don’t Have an Account?",
         'signin_btn' => 'Sign in',
@@ -61,12 +72,12 @@ $translations = [
 'about_title' => 'About Us',
 'about_us' => 'About Us',
 'who_we_are' => 'Who We Are',
-'about_intro_1' => 'Welcome to our cafeteria system...',
-'about_intro_2' => 'Our goal is to create a modern environment...',
+'about_intro_1' => 'Alibaba is the campus cafeteria ordering system: a simple place to see what is cooking today, place an order and follow it from the kitchen to your table.',
+'about_intro_2' => 'We built this platform to remove the queue. Customers order from their phone, staff see every order live, and the admin team keeps the menu, tables and reports in one place.',
 'our_vision' => 'Our Vision',
-'vision_text' => 'To build a smart and organized ordering system...',
+'vision_text' => 'To make everyday cafeteria food feel effortless — fast ordering, clear communication and a warm, welcoming experience for every student and staff member.',
 'our_team' => 'Our Team',
-'team_text' => 'This project was developed by a team of eight students...',
+'team_text' => 'This project was developed by a team of eight students as part of our academic coursework. Each member contributed to the design, implementation and testing of the system, and we are proud to present it as a product of our teamwork and creativity.',
 'back_menu' => 'Back Menu',
 'contact_title' => 'Contact Us',
 'first_name' => 'First Name',
@@ -97,6 +108,14 @@ $translations = [
     'add_table' => 'Add Table',
     'add_product' => 'Add Product',
     'flavors' => 'Flavors',
+    'products_page' => 'Products',
+    'Everything Under Control' => 'Everything Under Control',
+    'cart' => 'Cart',
+    'clear' => 'Clear',
+    'confirm_order_table' => 'Confirm table order',
+    'takeaway_order' => 'Takeaway order',
+    'available' => 'Available',
+    'occupied' => 'Occupied',
     'confirm_delete_user' => 'Are you sure to delete this user?',
     'confirm_delete_table' => 'Are you sure to delete this table?',
     'confirm_delete_product' => 'Are you sure to delete this product?',
@@ -159,6 +178,82 @@ $translations = [
 'st_preparing' => 'Preparing',
 'st_ready' => 'Ready',
 'st_completed' => 'Completed',
+
+    // staff refresh
+    'refresh_now' => 'Refresh Now',
+    'auto_on' => 'Auto On',
+    'auto_off' => 'Auto Off',
+
+// auth page
+'welcome_back' => 'Welcome back to Alibaba.',
+'create_account' => 'Create an account',
+'join_us' => 'Join Alibaba today.',
+'choose_gender' => 'Choose gender',
+'choose_institute' => 'Choose institute',
+'commerce' => 'Commerce',
+'engineering' => 'Engineering',
+'electronics' => 'Electronics',
+'architecture' => 'Architecture',
+'civil' => 'Civil',
+'sign_in' => 'Sign in',
+
+    // guest auth
+    'guest_login' => 'Continue as Guest',
+    'guest_title' => 'Continue as Guest',
+    'guest_desc' => 'Browse the menu without creating an account',
+    'guest_name_placeholder' => 'Your name',
+    'enter_as_guest' => 'Enter as Guest',
+    'session_mismatch' => 'This tab was opened in a different login session.',
+    'click_here_login' => 'Click here to log in again in this tab',
+
+// ratings
+'rating' => 'Rating',
+'ratings' => 'Ratings',
+'average_rating' => 'Average Rating',
+'rate_this_product' => 'Rate this product',
+'your_rating' => 'Your rating',
+'no_ratings_yet' => 'No ratings yet',
+'stars' => 'stars',
+
+// home / shared marketing
+'hero_eyebrow' => 'Alibaba Cafeteria',
+'hero_title' => 'Good food, good mood — served right at your table.',
+'hero_text' => 'Browse the menu, pick your favourites and place your order in a few taps. Dine in or take away, we will have it ready.',
+'browse_menu' => 'Browse the menu',
+'order_now' => 'Order now',
+'sign_in_order' => 'Sign in to order',
+'feature_fast_title' => 'Ready in minutes',
+'feature_fast_text' => 'Simple ordering that goes straight to the kitchen.',
+'feature_fresh_title' => 'Fresh every day',
+'feature_fresh_text' => 'Prepared to order with ingredients we trust.',
+'feature_table_title' => 'Table or takeaway',
+'feature_table_text' => 'Choose your table from the menu, or grab it to go.',
+'popular_title' => 'Popular right now',
+'view_all' => 'View all',
+'how_title' => 'Three steps to your meal',
+'how_1' => 'Pick your dishes',
+'how_1_text' => 'Add what you like to the cart and leave a note if you need to.',
+'how_2' => 'Choose a table',
+'how_2_text' => 'Select your table in the cart, or choose takeaway.',
+'how_3' => 'We prepare it',
+'how_3_text' => 'Our team gets the order and prepares it fresh for you.',
+
+// my orders
+'orders_stat_total' => 'Total orders',
+'orders_stat_active' => 'Active orders',
+'orders_stat_spent' => 'Total spent',
+'placed_success' => 'Your order was placed successfully',
+'view_orders' => 'View my orders',
+'loading' => 'Loading...',
+'order_items' => 'Items',
+
+// contact page
+'contact_intro' => 'Questions, feedback or a large order? Send us a message and we will get back to you.',
+'opening_hours' => 'Opening hours',
+'opening_hours_value' => 'Every day · 8:00 AM – 10:00 PM',
+'find_us' => 'Find us',
+'find_us_value' => 'Faculty of Commerce cafeteria, ground floor',
+'email_us' => 'Email us',
 ],
 
     'ar' => [
@@ -170,6 +265,11 @@ $translations = [
 
         // login page
         'login_title' => 'تسجيل الدخول / إنشاء حساب',
+
+        // language
+        'language' => 'اللغة',
+        'english' => 'الإنجليزية',
+        'arabic' => 'العربية',
         'signin_text' => 'عندك حساب بالفعل؟',
         'signup_text' => 'مش عندك حساب؟',
         'signin_btn' => 'تسجيل الدخول',
@@ -214,12 +314,12 @@ $translations = [
 'about_title' => 'من نحن',
 'about_us' => 'من نحن',
 'who_we_are' => 'من نحن',
-'about_intro_1' => 'مرحبًا بك في نظام الكافيتريا...',
-'about_intro_2' => 'هدفنا هو إنشاء نظام حديث...',
+'about_intro_1' => 'علي بابا هو نظام طلب الكافيتريا في الكلية: مكان بسيط تشوف فيه أكل اليوم، وتطلب، وتتابع طلبك من المطبخ لحد طاولتك.',
+'about_intro_2' => 'عملنا المنصة دي عشان نلغي الطابور. العميل بيطلب من موبايله، والموظفين بيشوفوا كل طلب مباشرة، والإدارة بتدير المنيو والطاولات والتقارير من مكان واحد.',
 'our_vision' => 'رؤيتنا',
-'vision_text' => 'بناء نظام ذكي ومنظم...',
+'vision_text' => 'إننا نخلي أكل الكافيتريا اليومي سهل وبسيط — طلب سريع، تواصل واضح، وتجربة دافية لكل طالب وموظف.',
 'our_team' => 'فريق العمل',
-'team_text' => 'تم تطوير هذا المشروع بواسطة 8 طلاب...',
+'team_text' => 'تم تطوير هذا المشروع بواسطة فريق من ثمانية طلاب ضمن متطلبات الدراسة. كل عضو شارك في التصميم والتنفيذ والاختبار، وإحنا فخورين إننا نقدمه كناتج شغل جماعي وإبداع مشترك.',
 'back_menu' => 'رجوع للمنيو',
 'contact_title' => 'تواصل معنا',
 'first_name' => 'الاسم الأول',
@@ -250,6 +350,14 @@ $translations = [
     'add_table' => 'إضافة طاولة',
     'add_product' => 'إضافة منتج',
     'flavors' => 'النكهات',
+    'products_page' => 'المنتجات',
+    'Everything Under Control' => 'كل شيء تحت السيطرة',
+    'cart' => 'السلة',
+    'clear' => 'مسح',
+    'confirm_order_table' => 'تأكيد طلب الطاولة',
+    'takeaway_order' => 'طلب سفر',
+    'available' => 'متاح',
+    'occupied' => 'مشغول',
     'confirm_delete_user' => 'هل أنت متأكد من حذف المستخدم؟',
     'confirm_delete_table' => 'هل أنت متأكد من حذف الطاولة؟',
     'confirm_delete_product' => 'هل أنت متأكد من حذف المنتج؟',
@@ -310,6 +418,82 @@ $translations = [
 'st_preparing' => 'قيد التحضير',
 'st_ready' => 'جاهز',
 'st_completed' => 'مكتمل',
+
+    // staff refresh
+    'refresh_now' => 'تحديث الآن',
+    'auto_on' => 'التشغيل التلقائي مفتوح',
+    'auto_off' => 'التشغيل التلقائي مغلق',
+
+// auth page
+'welcome_back' => 'مرحبًا بعودتك إلى علي بابا.',
+'create_account' => 'إنشاء حساب',
+'join_us' => 'انضم إلى علي بابا اليوم.',
+'choose_gender' => 'اختر الجنس',
+'choose_institute' => 'اختر الكلية',
+'commerce' => 'تجارة',
+'engineering' => 'هندسة',
+'electronics' => 'إلكترونيات',
+'architecture' => 'عمارة',
+'civil' => 'مدني',
+'sign_in' => 'تسجيل الدخول',
+
+    // guest auth
+    'guest_login' => 'استمرار كضيف',
+    'guest_title' => 'استمرار كضيف',
+    'guest_desc' => 'تصفح المنيو دون إنشاء حساب',
+    'guest_name_placeholder' => 'اسمك',
+    'enter_as_guest' => 'ادخل كضيف',
+    'session_mismatch' => 'هذا التبويب تم فتحه في جلسة تسجيل دخول مختلفة.',
+    'click_here_login' => 'انقر هنا لتسجيل الدخول في هذا التبويب',
+
+// ratings
+'rating' => 'التقييم',
+'ratings' => 'تقييمات',
+'average_rating' => 'المتوسط',
+'rate_this_product' => 'قيم هذا المنتج',
+'your_rating' => 'تقييمك',
+'no_ratings_yet' => 'لا توجد تقييمات بعد',
+'stars' => 'نجوم',
+
+// home / shared marketing
+'hero_eyebrow' => 'كافيتريا علي بابا',
+'hero_title' => 'أكل حلو ومزاج أحلى — قدامك على الطاولة.',
+'hero_text' => 'اتصفح المنيو، اختار اللي يعجبك واطلب في خطوات بسيطة. استمتع في المكان أو خد طلبك سفري، وإحنا نجهزه.',
+'browse_menu' => 'اتصفح المنيو',
+'order_now' => 'اطلب دلوقتي',
+'sign_in_order' => 'سجّل دخول عشان تطلب',
+'feature_fast_title' => 'جاهز في دقايق',
+'feature_fast_text' => 'طلب بسيط بيوصل للمطبخ على طول.',
+'feature_fresh_title' => 'طازة كل يوم',
+'feature_fresh_text' => 'بيتحضر عند الطلب بمكونات بنثق فيها.',
+'feature_table_title' => 'طاولة أو سفري',
+'feature_table_text' => 'اختار طاولتك من المنيو أو خد طلبك سفري.',
+'popular_title' => 'الأكثر طلبًا',
+'view_all' => 'شوف الكل',
+'how_title' => 'تلات خطوات لأكلتك',
+'how_1' => 'اختار أكلاتك',
+'how_1_text' => 'ضيف اللي تحبه للسلة واكتب ملاحظة لو محتاج.',
+'how_2' => 'اختار طاولة',
+'how_2_text' => 'حدد طاولتك في السلة أو اختار سفري.',
+'how_3' => 'إحنا نجهزه',
+'how_3_text' => 'الفريق بيستلم الطلب ويجهزه طازة.',
+
+// my orders
+'orders_stat_total' => 'إجمالي الطلبات',
+'orders_stat_active' => 'طلبات نشطة',
+'orders_stat_spent' => 'إجمالي المصروف',
+'placed_success' => 'تم إنشاء طلبك بنجاح',
+'view_orders' => 'شوف طلباتي',
+'loading' => 'جاري التحميل...',
+'order_items' => 'العناصر',
+
+// contact page
+'contact_intro' => 'عندك سؤال أو ملاحظة أو طلب كبير؟ ابعتلنا رسالة وإحنا هنرد عليك.',
+'opening_hours' => 'مواعيد العمل',
+'opening_hours_value' => 'كل يوم · 8 صباحًا – 10 مساءً',
+'find_us' => 'مكاننا',
+'find_us_value' => 'كافيتريا كلية التجارة، الدور الأرضي',
+'email_us' => 'راسلنا',
     ]
 
 ];
@@ -319,6 +503,9 @@ function t($key) {
     global $translations;
 
     $lang = $_SESSION['lang'] ?? 'en';
+    if (!in_array($lang, ['en','ar'], true)) {
+        $lang = 'en';
+    }
 
     return $translations[$lang][$key] ?? $key;
 }

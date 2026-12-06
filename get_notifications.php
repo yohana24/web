@@ -1,5 +1,5 @@
 <?php
-session_start();
+require_once __DIR__ . '/tab_bootstrap.php';
 include 'db.php';
 
 // تحديد نوع الرد إنه JSON عشان يتقري من JavaScript

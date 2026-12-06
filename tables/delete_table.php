@@ -1,5 +1,5 @@
 <?php
-session_start(); 
+require_once dirname(__DIR__) . '/tab_bootstrap.php'; 
 // تشغيل السيشن عشان نعرف المستخدم وصلاحياته
 
 include '../db.php'; 
@@ -21,6 +21,19 @@ $id = $_POST['table_id'] ?? '';
 // ===== التأكد إن الـ ID موجود =====
 if($id){
 
+    // ===== منع حذف طاولة مرتبطة بأوردرات =====
+    $used = $conn->prepare("SELECT COUNT(*) AS c FROM orders WHERE table_id=?");
+    $used->bind_param("i", $id);
+    $used->execute();
+    $usedCount = $used->get_result()->fetch_assoc();
+    if((int)($usedCount['c'] ?? 0) > 0){
+        echo json_encode([
+            'success'=>false,
+            'message'=>'This table is used by orders and cannot be deleted'
+        ]);
+        exit;
+    }
+
     // ===== حذف الطاولة من قاعدة البيانات =====
     $stmt = $conn->prepare("DELETE FROM tables WHERE table_id=?");
 
@@ -28,7 +41,13 @@ if($id){
     $stmt->bind_param("i", $id);
 
     // تنفيذ عملية الحذف
-    $stmt->execute();
+    if(!$stmt->execute()){
+        echo json_encode([
+            'success'=>false,
+            'message'=>'This table is used by orders and cannot be deleted'
+        ]);
+        exit;
+    }
 
     // رد نجاح العملية
     echo json_encode([

@@ -1,31 +1,24 @@
 <?php
-session_start();
+require_once __DIR__ . '/tab_bootstrap.php';
 include 'db.php';
-
-// تحديد نوع الرد JSON عشان JavaScript يفهمه
 header('Content-Type: application/json');
 
-// قراءة البيانات القادمة من الـ frontend (JSON body)
+$user_id = $_SESSION['user_id'] ?? null;
+if (!$user_id) {
+    http_response_code(403);
+    echo json_encode(['success'=>false, 'message'=>'Not logged in']);
+    exit;
+}
+
 $input = json_decode(file_get_contents('php://input'), true);
+$id = (int)($input['id'] ?? 0);
 
-// استخراج id الإشعار
-$id = $input['id'] ?? null;
-
-// لو فيه id، نعمل تحديث للإشعار ونخليه مقروء
-if($id){
-    $stmt = $conn->prepare("
-        UPDATE notifications 
-        SET is_read = 1 
-        WHERE notification_id = ?
-    ");
-
-    // ربط الـ id بالاستعلام
-    $stmt->bind_param("i", $id);
-
-    // تنفيذ التحديث
+if ($id > 0) {
+    // لازم نقيّد بالـ user_id عشان مستخدم ما يقدرش يقرأ إشعارات غيره
+    $stmt = $conn->prepare("UPDATE notifications SET is_read = 1 WHERE notification_id = ? AND user_id = ?");
+    $stmt->bind_param("ii", $id, $user_id);
     $stmt->execute();
 }
 
-// إرسال رد نجاح للـ frontend
 echo json_encode(['success' => true]);
 ?>

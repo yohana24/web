@@ -3,23 +3,18 @@ include 'db.php';
 include 'guard.php';
 require_role(['admin']);
 
+// whitelist عشان ما يتحقنش حاجة في اسم الملف أو الـ header
 $type = $_GET['type'] ?? 'daily';
-
-$where = "";
-
-if($type == 'daily'){
-    $where = "DATE(created_at) = CURDATE()";
+$filters = [
+    'daily'   => "DATE(created_at) = CURDATE()",
+    'monthly' => "MONTH(created_at) = MONTH(CURDATE()) AND YEAR(created_at) = YEAR(CURDATE())",
+    'yearly'  => "YEAR(created_at) = YEAR(CURDATE())",
+    'all'     => "1=1",
+];
+if(!array_key_exists($type, $filters)){
+    $type = 'daily';
 }
-elseif($type == 'monthly'){
-    $where = "MONTH(created_at) = MONTH(CURDATE())
-              AND YEAR(created_at) = YEAR(CURDATE())";
-}
-elseif($type == 'yearly'){
-    $where = "YEAR(created_at) = YEAR(CURDATE())";
-}
-else{
-    $where = "1=1";
-}
+$where = $filters[$type];
 
 $sql = "SELECT * FROM orders WHERE $where";
 $result = $conn->query($sql);

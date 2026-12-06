@@ -1,29 +1,28 @@
 <?php
-session_start(); 
-// تشغيل السيشن لو محتاجين نستخدم بيانات المستخدم
+require_once dirname(__DIR__) . '/tab_bootstrap.php';
+include '../db.php';
+include '../guard.php';
+require_role(['admin','staff']);
+header('Content-Type: application/json');
 
-include '../db.php'; 
-// الاتصال بقاعدة البيانات
+// produkt id لازم يكون رقم صحيح، وبنستخدم prepared statement ضد الـ SQL injection
+$product_id = isset($_GET['product_id']) ? (int)$_GET['product_id'] : 0;
 
-include '../auth_check.php'; 
-// التأكد إن المستخدم له صلاحية يدخل الصفحة
+if ($product_id <= 0) {
+    http_response_code(400);
+    echo json_encode([]);
+    exit;
+}
 
-// جلب id بتاع المنتج من الرابط
-$product_id = $_GET['product_id'] ?? 0;
-
-// جلب كل الفلافورز الخاصة بالمنتج ده من الداتابيز
-$result = $conn->query("SELECT * FROM product_flavors WHERE product_id=$product_id");
+$stmt = $conn->prepare("SELECT * FROM product_flavors WHERE product_id = ? ORDER BY flavor_id");
+$stmt->bind_param("i", $product_id);
+$stmt->execute();
+$result = $stmt->get_result();
 
 $data = [];
-
-// تحويل النتائج لمصفوفة عشان نرجعها مرة واحدة
 while($row = $result->fetch_assoc()){
     $data[] = $row;
 }
 
-// تحديد نوع البيانات راجع JSON
-header('Content-Type: application/json');
-
-// إرسال البيانات للواجهة
 echo json_encode($data);
 ?>

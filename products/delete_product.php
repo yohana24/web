@@ -1,5 +1,5 @@
 <?php
-session_start(); 
+require_once dirname(__DIR__) . '/tab_bootstrap.php'; 
 // تشغيل السيشن عشان نقدر نعرف المستخدم الحالي وصلاحياته
 
 include '../db.php'; 
@@ -28,7 +28,13 @@ if($id){
     $stmt->bind_param("i", $id);
 
     // تنفيذ عملية الحذف
-    $stmt->execute();
+    if(!$stmt->execute()){
+        echo json_encode([
+            'success'=>false,
+            'message'=>'This product has orders and cannot be deleted'
+        ]);
+        exit;
+    }
 
     // رجوع رسالة نجاح
     echo json_encode([

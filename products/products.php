@@ -1,5 +1,5 @@
 <?php
-session_start(); 
+require_once dirname(__DIR__) . '/tab_bootstrap.php'; 
 // تشغيل السيشن عشان نستخدم بيانات المستخدم وصلاحياته
 
 include '../auth_check.php'; 

@@ -1,82 +1,90 @@
+// ===== Helpers =====
+function esc(value){
+    return String(value ?? '').replace(/[&<>"']/g, c => ({
+        '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
+    }[c]));
+}
+
+const IS_AR = window.CAFE_LANG === 'ar';
+const TXT = {
+    empty:   IS_AR ? 'لا توجد طلبات حتى الآن.' : 'You have no orders yet.',
+    loading: IS_AR ? 'جاري التحميل...' : 'Loading...',
+    noItems: IS_AR ? 'لا توجد تفاصيل' : 'No product details',
+    total:   IS_AR ? 'الإجمالي' : 'Total',
+    again:   IS_AR ? 'اطلب مرة أخرى' : 'Order Again',
+    confirm: IS_AR ? 'هل تريد طلب نفس العناصر مرة أخرى؟' : 'Do you want to order the same items again?',
+    success: IS_AR ? 'تم إنشاء الطلب بنجاح!' : 'Order placed successfully!',
+    failed:  IS_AR ? 'فشل إعادة الطلب' : 'Failed to reorder',
+    loadErr: IS_AR ? 'تعذر تحميل الطلبات' : 'Could not load your orders'
+};
+
 let isLoadingOrders = false;
 let isLoadingNotifications = false;
-
-// لتجنب إعادة رسم نفس الطلبات لو مفيش تغيير
 let lastOrdersHTML = "";
 
-// =========================
-// 📦 LOAD USER ORDERS
-// =========================
-function loadMyOrders() {
+// ===== Orders =====
+function loadMyOrders(){
 
-    // منع تكرار الفetch لو لسه في طلب شغال
     if (isLoadingOrders) return;
     isLoadingOrders = true;
 
-    fetch('get_my_orders.php')
+    fetch('get_my_orders.php', { headers: { 'Accept': 'application/json' } })
         .then(res => res.json())
         .then(data => {
 
             const container = document.getElementById("ordersContainer");
             if (!container) return;
 
-            // لو مفيش أوردرات
-            if (!data || data.length === 0) {
-                container.innerHTML = "<p class='text-center text-muted'>You have no orders yet.</p>";
-                lastOrdersHTML = "";
+            if (!Array.isArray(data)) data = [];
+
+            updateStats(data);
+
+            if (data.length === 0) {
+                if (lastOrdersHTML !== "__empty__") {
+                    container.innerHTML = `<p class="empty-state">${esc(TXT.empty)}</p>`;
+                    lastOrdersHTML = "__empty__";
+                }
                 return;
             }
 
             let html = "";
 
-            // بناء شكل كل order
             data.forEach(order => {
 
-                const statusClass = "status-" + (order.status || "").toLowerCase();
+                const status = String(order.status || "").toLowerCase();
+                const statusClass = "status-" + status;
 
-                let orderDetails = "<p>No product details</p>";
+                let orderDetails = `<p class="muted">${esc(TXT.noItems)}</p>`;
 
-                // عرض المنتجات داخل الطلب
-                if (order.items && order.items.length > 0) {
-
+                if (Array.isArray(order.items) && order.items.length > 0) {
                     orderDetails = "<ul>";
-
                     order.items.forEach(item => {
-
-                        const subtotal = Number(item.subtotal || (item.price * item.quantity));
-
-                        const note = item.note && item.note.trim()
-                            ? `<span class="item-note">${item.note}</span>`
+                        const subtotal = Number(item.subtotal || (item.price * item.quantity) || 0);
+                        const note = item.note && String(item.note).trim()
+                            ? `<span class="item-note">${esc(item.note)}</span>`
                             : "";
 
                         orderDetails += `
                             <li>
-                                ${item.product_name} x ${item.quantity}
-                                - ${subtotal.toFixed(2)} EGP
+                                <span>${esc(item.product_name)} × ${esc(item.quantity)}</span>
+                                <strong>${subtotal.toFixed(2)} EGP</strong>
                                 ${note}
                             </li>
                         `;
                     });
-
                     orderDetails += "</ul>";
                 }
 
-                // كارت العرض النهائي للطلب
                 html += `
-                    <div class="order-card">
+                    <article class="order-card">
 
                         <div class="order-header">
+                            <div>
+                                <span class="order-number">Order #${esc(order.order_number)}</span>
+                                <div class="order-table">${esc(order.display_table || "")}</div>
+                            </div>
 
-                            <span class="order-number">Order #${order.order_number}</span>
-
-                            <span class="order-table">
-                                ${order.display_table || ""}
-                            </span>
-
-                            <span class="order-status ${statusClass}">
-                                ${order.status}
-                            </span>
-
+                            <span class="order-status ${statusClass}">${esc(order.status || "")}</span>
                         </div>
 
                         <div class="order-details">
@@ -84,70 +92,82 @@ function loadMyOrders() {
                         </div>
 
                         <div class="total">
-                            Total: ${Number(order.total_amount || 0).toFixed(2)} EGP
+                            ${esc(TXT.total)}: ${Number(order.total_amount || 0).toFixed(2)} EGP
                         </div>
 
-                        <button class="action-btn" onclick="reorder(${order.order_id})">
-                            Order Again
+                        <button type="button" class="action-btn" onclick="reorder(${Number(order.order_id)})">
+                            ${esc(TXT.again)}
                         </button>
 
-                    </div>
+                    </article>
                 `;
             });
 
-            // تحديث الصفحة فقط لو فيه تغيير
             if (html !== lastOrdersHTML) {
                 container.innerHTML = html;
                 lastOrdersHTML = html;
             }
 
         })
-        .catch(err => console.error("Orders Error:", err))
+        .catch(err => {
+            console.error("Orders Error:", err);
+            const container = document.getElementById("ordersContainer");
+            if (container && lastOrdersHTML === "") {
+                container.innerHTML = `<p class="empty-state">${esc(TXT.loadErr)}</p>`;
+            }
+        })
         .finally(() => {
             isLoadingOrders = false;
         });
 }
 
+function updateStats(orders){
+    const totalEl = document.getElementById("statTotal");
+    const activeEl = document.getElementById("statActive");
+    const spentEl = document.getElementById("statSpent");
 
-// =========================
-// 🔔 NOTIFICATIONS SYSTEM
-// =========================
-function checkNotifications() {
+    let active = 0;
+    let spent = 0;
+
+    orders.forEach(o => {
+        const status = String(o.status || "").toLowerCase();
+        if (status !== "completed" && status !== "cancelled") active++;
+        spent += Number(o.total_amount || 0);
+    });
+
+    if (totalEl) totalEl.textContent = orders.length;
+    if (activeEl) activeEl.textContent = active;
+    if (spentEl) spentEl.textContent = spent.toFixed(2);
+}
+
+// ===== Notifications =====
+function checkNotifications(){
 
     if (isLoadingNotifications) return;
     isLoadingNotifications = true;
 
-    fetch('get_notifications.php')
+    fetch('get_notifications.php', { headers: { 'Accept': 'application/json' } })
         .then(res => res.json())
         .then(data => {
 
             const popup = document.getElementById("order-popup");
             if (!popup) return;
 
-            // لو مفيش إشعارات
-            if (!data || data.length === 0) return;
+            if (!Array.isArray(data) || data.length === 0) return;
 
             const latest = data[0];
+            if (!latest || !latest.message) return;
 
-            // عرض أحدث notification فقط
-            if (latest && latest.message) {
+            popup.textContent = latest.message;
+            popup.hidden = false;
 
-                popup.innerHTML = latest.message;
-                popup.style.display = "block";
+            setTimeout(() => { popup.hidden = true; }, 4000);
 
-                // إخفاء بعد 3 ثواني
-                setTimeout(() => {
-                    popup.style.display = "none";
-                }, 3000);
-
-                // تعليم الإشعار إنه اتقري
-                fetch('mark_notification_read.php', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ id: latest.notification_id })
-                });
-            }
-
+            fetch('mark_notification_read.php', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ id: latest.notification_id })
+            }).catch(() => {});
         })
         .catch(err => console.error("Notifications Error:", err))
         .finally(() => {
@@ -155,13 +175,10 @@ function checkNotifications() {
         });
 }
 
+// ===== Reorder =====
+function reorder(orderId){
 
-// =========================
-// 🔁 REORDER FUNCTION
-// =========================
-function reorder(orderId) {
-
-    if (!confirm("Do you want to order the same items again?")) return;
+    if (!confirm(TXT.confirm)) return;
 
     fetch("reorder.php", {
         method: "POST",
@@ -170,77 +187,51 @@ function reorder(orderId) {
     })
         .then(res => res.json())
         .then(data => {
-
             if (data.success) {
-                alert("Order placed successfully!");
+                alert(TXT.success);
                 loadMyOrders();
             } else {
-                alert("Failed to reorder");
+                alert(data.message || TXT.failed);
             }
-
         })
         .catch(err => console.error("Reorder Error:", err));
 }
 
-
-// =========================
-// 🚀 SAFE POLLING SYSTEM
-// =========================
-
-// أول تحميل مباشر
+// ===== Polling (no overlapping requests) =====
 loadMyOrders();
 checkNotifications();
 
-// polling بدون تداخل requests
-function startPolling() {
+setTimeout(function ordersLoop(){
+    loadMyOrders();
+    setTimeout(ordersLoop, 8000);
+}, 8000);
 
-    setTimeout(function ordersLoop() {
-        loadMyOrders();
-        setTimeout(ordersLoop, 8000);
-    }, 8000);
+setTimeout(function notifLoop(){
+    checkNotifications();
+    setTimeout(notifLoop, 5000);
+}, 5000);
 
-    setTimeout(function notifLoop() {
-        checkNotifications();
-        setTimeout(notifLoop, 3000);
-    }, 3000);
-}
+// ===== Nav toggle =====
+(function(){
+    const toggle = document.getElementById('navToggle');
+    const links  = document.getElementById('navLinks');
+    if (!toggle || !links) return;
 
-startPolling();
-
-
-// =========================
-// 📊 SCROLL PROGRESS BUTTON
-// =========================
-let scrollProgress = document.getElementById("progress");
-
-function calcScrollValue() {
-
-    if (!scrollProgress) return;
-
-    let pos = document.documentElement.scrollTop || document.body.scrollTop;
-
-    let height =
-        document.documentElement.scrollHeight -
-        document.documentElement.clientHeight;
-
-    let scrollValue = height ? Math.round((pos * 100) / height) : 0;
-
-    // إظهار الزر بعد scroll معين
-    if (pos > 100) {
-        scrollProgress.style.display = "grid";
-    } else {
-        scrollProgress.style.display = "none";
-    }
-
-    // الرجوع للأعلى بسلاسة
-    scrollProgress.onclick = () => {
-        window.scrollTo({ top: 0, behavior: "smooth" });
+    const setOpen = (open) => {
+        links.classList.toggle('open', open);
+        toggle.setAttribute('aria-expanded', open);
+        const icon = toggle.firstElementChild;
+        if (icon) icon.className = open ? 'ri-close-line' : 'ri-menu-line';
     };
 
-    // شكل الـ progress الدائري
-    scrollProgress.style.background =
-        `conic-gradient(#333 ${scrollValue}%, #d7d7d7 ${scrollValue}%)`;
-}
-
-window.addEventListener("scroll", calcScrollValue);
-window.addEventListener("load", calcScrollValue);
+    toggle.addEventListener('click', (e) => {
+        e.stopPropagation();
+        setOpen(!links.classList.contains('open'));
+    });
+    document.addEventListener('click', (e) => {
+        if (!links.contains(e.target)) setOpen(false);
+    });
+    window.addEventListener('resize', () => {
+        if (window.innerWidth > 900) setOpen(false);
+    });
+})();

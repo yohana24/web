@@ -1,13 +1,19 @@
 <?php
-session_start();
+require_once __DIR__ . '/tab_bootstrap.php';
 include 'db.php';
 include 'guard.php';
 require_role(['staff','admin']);
 header('Content-Type: application/json');
 
 // ===== جلب كل الطلبات =====
+// الـ phone عمود مضاف بالـ patch؛ بنكتشف وجوده عشان الـ endpoint يشتغل
+// قبل وبعد تطبيق الـ patch من غير ما يقع.
+$phoneCol = $conn->query("SHOW COLUMNS FROM users LIKE 'phone'");
+$hasPhone = $phoneCol && $phoneCol->num_rows > 0;
+$phoneSelect = $hasPhone ? "u.phone AS phone," : "'' AS phone,";
+
 $stmt = $conn->prepare("
-SELECT 
+SELECT
     o.order_id,
     o.order_number,
     o.total_amount,
@@ -15,7 +21,7 @@ SELECT
     o.created_at,
     o.table_id,
     u.name AS customer_name,
-    u.phone AS phone,
+    $phoneSelect
     t.table_number
 FROM orders o
 JOIN users u ON o.user_id = u.user_id
@@ -30,20 +36,18 @@ $orders = [];
 
 while($row = $result->fetch_assoc()){
 
-    $order_id = $row['order_id'];
+    $order_id = (int)$row['order_id'];
 
-    // ===== إنشاء order =====
     if(!isset($orders[$order_id])){
-
         $orders[$order_id] = [
-            "order_id" => $row['order_id'],
+            "order_id" => $order_id,
             "order_number" => $row['order_number'],
             "total_amount" => $row['total_amount'],
             "status" => $row['status'],
             "created_at" => $row['created_at'],
             "table_id" => $row['table_id'],
             "customer_name" => $row['customer_name'],
-            "phone" => $row['phone'],
+            "phone" => $row['phone'] ?? "",
             "table_number" => $row['table_number'],
             "items" => []
         ];
@@ -51,7 +55,7 @@ while($row = $result->fetch_assoc()){
 
     // ===== جلب items الصح =====
     $itemsStmt = $conn->prepare("
-        SELECT 
+        SELECT
             p.name AS product_name,
             oi.quantity,
             oi.price,
@@ -71,6 +75,5 @@ while($row = $result->fetch_assoc()){
     }
 }
 
-// ===== output =====
 echo json_encode(array_values($orders));
 ?>
