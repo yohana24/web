@@ -1,0 +1,6 @@
+# ممنوع تنفيذ أي سكربت جوّه مجلد الرفع
+Options -Indexes
+
+<FilesMatch "\.(php|phtml|php3|php5|php7|phar|cgi|pl|py|sh|exe)$">
+    Require all denied
+</FilesMatch>
